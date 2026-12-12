@@ -27,7 +27,7 @@ export function Navbar({ profile }: NavbarProps) {
     { href: "/friends", label: "Друзья", icon: Users },
     { href: "/messages", label: "Чаты", icon: MessageCircle },
     {
-      href: profile ? `/profile/${profile.id}` : "/login",
+      href: profile ? `/profile?id=${profile.id}` : "/login",
       label: "Профиль",
       icon: User,
     },
@@ -72,7 +72,7 @@ export function Navbar({ profile }: NavbarProps) {
             {profile ? (
               <>
                 <Link
-                  href={`/profile/${profile.id}`}
+                  href={`/profile?id=${profile.id}`}
                   className="flex items-center gap-2 rounded-full pr-2 hover:bg-gray-100"
                 >
                   <Avatar name={profile.full_name} src={profile.avatar_url} size="sm" />

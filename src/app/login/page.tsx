@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { createClient, getAuthCallbackUrl, isSupabaseConfigured } from "@/lib/supabase/client";
 import { SetupNotice } from "@/components/SetupNotice";
 
 export default function LoginPage() {
@@ -34,7 +34,7 @@ export default function LoginPage() {
           password,
           options: {
             data: { full_name: fullName.trim() || email.split("@")[0] },
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: getAuthCallbackUrl(),
           },
         });
         if (signUpError) throw signUpError;
@@ -69,7 +69,7 @@ export default function LoginPage() {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: getAuthCallbackUrl(),
         },
       });
       if (oauthError) throw oauthError;

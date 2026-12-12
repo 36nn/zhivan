@@ -330,7 +330,7 @@ export function FeedClient({
             >
               <div className="flex items-start justify-between gap-2">
                 <Link
-                  href={`/profile/${post.author.id}`}
+                  href={`/profile?id=${post.author.id}`}
                   className="flex items-center gap-3"
                 >
                   <Avatar
@@ -422,7 +422,7 @@ export function FeedClient({
                       <div className="flex-1 rounded-2xl bg-gray-100 px-3 py-2">
                         <div className="flex items-center gap-2">
                           <Link
-                            href={`/profile/${c.author_id}`}
+                            href={`/profile?id=${c.author_id}`}
                             className="text-xs font-semibold text-gray-900 hover:underline"
                           >
                             {c.author?.full_name || "Пользователь"}
