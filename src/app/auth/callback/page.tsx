@@ -12,8 +12,15 @@ export default function AuthCallbackPage() {
     let active = true;
     const supabase = createClient();
 
-    const params = new URLSearchParams(window.location.search);
-    const urlError = params.get("error_description") || params.get("error");
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+
+    const urlError =
+      searchParams.get("error_description") ||
+      searchParams.get("error") ||
+      hashParams.get("error_description") ||
+      hashParams.get("error");
+
     if (urlError) {
       setError(urlError);
       return;
@@ -27,22 +34,38 @@ export default function AuthCallbackPage() {
       }
     });
 
-    async function checkSession() {
-      // detectSessionInUrl: true в client.ts сам обменивает ?code=... на сессию.
-      const { data, error: sessionError } = await supabase.auth.getSession();
-      if (!active) return;
+    async function completeAuth() {
+      try {
+        const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
 
-      if (sessionError) {
-        setError(sessionError.message);
-        return;
-      }
+        if (accessToken && refreshToken) {
+          const { error: setErr } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (setErr) throw setErr;
+          if (active) router.replace("/");
+          return;
+        }
 
-      if (data.session) {
-        router.replace("/");
+        const { data, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+
+        if (active && data.session) {
+          router.replace("/");
+          return;
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Не удалось завершить вход"
+          );
+        }
       }
     }
 
-    checkSession();
+    completeAuth();
 
     const timeout = setTimeout(async () => {
       if (!active) return;
@@ -50,7 +73,7 @@ export default function AuthCallbackPage() {
       if (data.session) {
         router.replace("/");
       } else {
-        setError("Не удалось завершить вход. Попробуй войти ещё раз.");
+        setError("Сессия не получена. Проверь Redirect URLs в Supabase и попробуй снова.");
       }
     }, 6000);
 
