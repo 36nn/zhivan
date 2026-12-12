@@ -280,3 +280,9 @@ create policy "Пользователь может удалять свои фо�
     and auth.uid() is not null
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- 8. Права доступа для ролей anon и authenticated
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+grant execute on all functions in schema public to anon, authenticated;

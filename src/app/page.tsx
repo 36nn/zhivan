@@ -32,7 +32,7 @@ export default function HomePage() {
 
       if (user) {
         const [{ data: p }, { data: friendships }] = await Promise.all([
-          supabase.from("profiles").select("*").eq("id", user.id).single(),
+          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
           supabase
             .from("friendships")
             .select("requester_id, addressee_id")
@@ -41,6 +41,36 @@ export default function HomePage() {
         ]);
 
         prof = (p as Profile | null) ?? null;
+
+        if (!prof) {
+          const emailPrefix = (user.email || "user").split("@")[0];
+          const clean = emailPrefix.toLowerCase().replace(/[^a-z0-9_]+/g, "") || "user";
+          const fallbackName =
+            (user.user_metadata?.full_name as string | undefined) ||
+            (user.user_metadata?.name as string | undefined) ||
+            emailPrefix;
+          const fallbackAvatar =
+            (user.user_metadata?.avatar_url as string | undefined) ||
+            (user.user_metadata?.picture as string | undefined) ||
+            null;
+
+          const { data: createdProf } = await supabase
+            .from("profiles")
+            .upsert(
+              {
+                id: user.id,
+                username: `${clean}_${user.id.replace(/-/g, "").slice(0, 5)}`,
+                full_name: fallbackName,
+                avatar_url: fallbackAvatar,
+              },
+              { onConflict: "id" }
+            )
+            .select("*")
+            .maybeSingle();
+
+          prof = (createdProf as Profile | null) ?? null;
+        }
+
         friends = (friendships || []).map((f) =>
           f.requester_id === user.id ? f.addressee_id : f.requester_id
         );
@@ -56,9 +86,9 @@ export default function HomePage() {
           image_url,
           visibility,
           created_at,
-          author:profiles(*),
+          author:profiles!posts_author_id_fkey(*),
           likes(user_id),
-          comments(id, post_id, author_id, content, created_at, author:profiles(*))
+          comments(id, post_id, author_id, content, created_at, author:profiles!comments_author_id_fkey(*))
         `
         )
         .order("created_at", { ascending: false })

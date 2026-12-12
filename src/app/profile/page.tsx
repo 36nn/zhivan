@@ -47,7 +47,7 @@ export default function ProfilePage() {
           supabase
             .from("posts")
             .select(
-              "id, author_id, content, image_url, visibility, created_at, author:profiles(*)"
+              "id, author_id, content, image_url, visibility, created_at, author:profiles!posts_author_id_fkey(*)"
             )
             .eq("author_id", targetId)
             .order("created_at", { ascending: false }),

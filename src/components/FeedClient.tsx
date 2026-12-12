@@ -92,7 +92,7 @@ export function FeedClient({
           visibility,
         })
         .select(
-          "id, author_id, content, image_url, visibility, created_at, author:profiles(*)"
+          "id, author_id, content, image_url, visibility, created_at, author:profiles!posts_author_id_fkey(*)"
         )
         .single();
 
@@ -168,7 +168,7 @@ export function FeedClient({
         author_id: currentProfile.id,
         content: text,
       })
-      .select("id, post_id, author_id, content, created_at, author:profiles(*)")
+      .select("id, post_id, author_id, content, created_at, author:profiles!comments_author_id_fkey(*)")
       .single();
 
     if (error || !data) return;
