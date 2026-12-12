@@ -238,7 +238,7 @@ export function FriendsClient({
                 className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 p-3"
               >
                 <Link
-                  href={`/profile/${person.id}`}
+                  href={`/profile?id=${person.id}`}
                   className="flex min-w-0 items-center gap-3"
                 >
                   <Avatar name={person.full_name} src={person.avatar_url} />
