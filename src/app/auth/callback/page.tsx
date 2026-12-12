@@ -10,36 +10,54 @@ export default function AuthCallbackPage() {
 
   useEffect(() => {
     let active = true;
+    const supabase = createClient();
 
-    async function completeAuth() {
-      try {
-        const supabase = createClient();
-        const params = new URLSearchParams(window.location.search);
-        const code = params.get("code");
+    const params = new URLSearchParams(window.location.search);
+    const urlError = params.get("error_description") || params.get("error");
+    if (urlError) {
+      setError(urlError);
+      return;
+    }
 
-        if (code) {
-          const { error: exchangeError } =
-            await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError) throw exchangeError;
-        } else {
-          await supabase.auth.getSession();
-        }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (active && session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        router.replace("/");
+      }
+    });
 
-        if (active) {
-          router.replace("/");
-        }
-      } catch (err) {
-        if (active) {
-          setError(
-            err instanceof Error ? err.message : "Не удалось завершить вход"
-          );
-        }
+    async function checkSession() {
+      // detectSessionInUrl: true в client.ts сам обменивает ?code=... на сессию.
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (!active) return;
+
+      if (sessionError) {
+        setError(sessionError.message);
+        return;
+      }
+
+      if (data.session) {
+        router.replace("/");
       }
     }
 
-    completeAuth();
+    checkSession();
+
+    const timeout = setTimeout(async () => {
+      if (!active) return;
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        router.replace("/");
+      } else {
+        setError("Не удалось завершить вход. Попробуй войти ещё раз.");
+      }
+    }, 6000);
+
     return () => {
       active = false;
+      clearTimeout(timeout);
+      subscription.unsubscribe();
     };
   }, [router]);
 
