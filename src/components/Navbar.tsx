@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Home, Users, MessageCircle, User, LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
@@ -14,7 +14,6 @@ interface NavbarProps {
 
 export function Navbar({ profile }: NavbarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [unreadChats, setUnreadChats] = useState(0);
   const [pendingRequests, setPendingRequests] = useState(0);
 
@@ -108,9 +107,12 @@ export function Navbar({ profile }: NavbarProps) {
 
   async function handleSignOut() {
     const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/login");
-    router.refresh();
+    try {
+      await supabase.auth.signOut({ scope: "local" });
+    } finally {
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+      window.location.assign(`${basePath}/login/?logout=${Date.now()}`);
+    }
   }
 
   const navItems = [

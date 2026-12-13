@@ -18,6 +18,11 @@ export default function LoginPage() {
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
     const supabase = createClient();
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("switch") || params.has("logout")) {
+      supabase.auth.signOut({ scope: "local" }).catch(() => {});
+      return;
+    }
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
         router.replace("/");
@@ -76,11 +81,12 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const supabase = createClient();
+      await supabase.auth.signOut({ scope: "local" }).catch(() => {});
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: getAuthCallbackUrl(),
-          queryParams: { prompt: "select_account" },
+          queryParams: { prompt: "select_account consent" },
         },
       });
       if (oauthError) throw oauthError;
