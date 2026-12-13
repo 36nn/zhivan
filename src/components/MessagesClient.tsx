@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Send, ArrowLeft, MessageCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { MessageItem, Profile } from "@/lib/types";
@@ -21,9 +21,7 @@ export function MessagesClient({
   initialPeerId,
 }: MessagesClientProps) {
   const [messages, setMessages] = useState<MessageItem[]>(initialMessages);
-  const [activePeerId, setActivePeerId] = useState<string | null>(
-    initialPeerId || contacts[0]?.id || null
-  );
+  const [activePeerId, setActivePeerId] = useState<string | null>(initialPeerId);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [mobileShowChat, setMobileShowChat] = useState(Boolean(initialPeerId));
@@ -54,12 +52,95 @@ export function MessagesClient({
           );
         }
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "messages",
+        },
+        (payload) => {
+          const updated = payload.new as MessageItem;
+          if (
+            updated.sender_id !== currentUserId &&
+            updated.receiver_id !== currentUserId
+          ) {
+            return;
+          }
+          setMessages((prev) =>
+            prev.map((m) => (m.id === updated.id ? updated : m))
+          );
+        }
+      )
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
   }, [currentUserId]);
+
+  const unreadByPeer = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of messages) {
+      if (m.receiver_id === currentUserId && !m.read_at) {
+        counts.set(m.sender_id, (counts.get(m.sender_id) || 0) + 1);
+      }
+    }
+    return counts;
+  }, [messages, currentUserId]);
+
+  const sortedContacts = useMemo(() => {
+    const lastTs = new Map<string, number>();
+    for (const m of messages) {
+      const peerId = m.sender_id === currentUserId ? m.receiver_id : m.sender_id;
+      const ts = new Date(m.created_at).getTime();
+      const prev = lastTs.get(peerId) || 0;
+      if (ts > prev) lastTs.set(peerId, ts);
+    }
+
+    return [...contacts].sort((a, b) => {
+      const unreadDiff = (unreadByPeer.get(b.id) || 0) - (unreadByPeer.get(a.id) || 0);
+      if (unreadDiff !== 0) return unreadDiff;
+      const timeDiff = (lastTs.get(b.id) || 0) - (lastTs.get(a.id) || 0);
+      if (timeDiff !== 0) return timeDiff;
+      return a.full_name.localeCompare(b.full_name, "ru");
+    });
+  }, [contacts, messages, currentUserId, unreadByPeer]);
+
+  const markPeerAsRead = useCallback(
+    async (peerId: string) => {
+      const now = new Date().toISOString();
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.sender_id === peerId &&
+          m.receiver_id === currentUserId &&
+          !m.read_at
+            ? { ...m, read_at: now }
+            : m
+        )
+      );
+
+      const supabase = createClient();
+      await supabase
+        .from("messages")
+        .update({ read_at: now })
+        .eq("sender_id", peerId)
+        .eq("receiver_id", currentUserId)
+        .is("read_at", null);
+
+      window.dispatchEvent(new Event("zhivan:unread-changed"));
+    },
+    [currentUserId]
+  );
+
+  // Отмечаем сообщения прочитанными, когда открыт диалог с этим собеседником
+  useEffect(() => {
+    if (!activePeerId) return;
+    const hasUnread = (unreadByPeer.get(activePeerId) || 0) > 0;
+    if (hasUnread) {
+      markPeerAsRead(activePeerId);
+    }
+  }, [activePeerId, unreadByPeer, markPeerAsRead]);
 
   const activePeer = useMemo(
     () => contacts.find((c) => c.id === activePeerId) || null,
@@ -133,13 +214,14 @@ export function MessagesClient({
           Сообщения
         </div>
         <div className="flex-1 overflow-y-auto">
-          {contacts.length === 0 ? (
+          {sortedContacts.length === 0 ? (
             <div className="p-6 text-center text-sm text-gray-500">
               Нет диалогов. Найди человека во вкладке «Друзья» и нажми «Написать».
             </div>
           ) : (
-            contacts.map((person) => {
+            sortedContacts.map((person) => {
               const last = getLastMessage(person.id);
+              const unreadCount = unreadByPeer.get(person.id) || 0;
               const selected = person.id === activePeerId;
               return (
                 <button
@@ -149,13 +231,21 @@ export function MessagesClient({
                     setMobileShowChat(true);
                   }}
                   className={`flex w-full items-center gap-3 border-b border-gray-50 px-4 py-3 text-left transition ${
-                    selected ? "bg-blue-50/70" : "hover:bg-gray-50"
+                    selected
+                      ? "bg-blue-50/70"
+                      : unreadCount > 0
+                        ? "bg-blue-50/30 hover:bg-blue-50/50"
+                        : "hover:bg-gray-50"
                   }`}
                 >
                   <Avatar name={person.full_name} src={person.avatar_url} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate font-semibold text-sm">
+                      <span
+                        className={`truncate text-sm ${
+                          unreadCount > 0 ? "font-bold text-gray-900" : "font-semibold"
+                        }`}
+                      >
                         {person.full_name}
                       </span>
                       {last && (
@@ -164,9 +254,22 @@ export function MessagesClient({
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-xs text-gray-500">
-                      {last ? last.content : `@${person.username}`}
-                    </p>
+                    <div className="mt-0.5 flex items-center justify-between gap-2">
+                      <p
+                        className={`truncate text-xs ${
+                          unreadCount > 0
+                            ? "font-medium text-gray-800"
+                            : "text-gray-500"
+                        }`}
+                      >
+                        {last ? last.content : `@${person.username}`}
+                      </p>
+                      {unreadCount > 0 && (
+                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 px-1.5 text-[11px] font-bold text-white">
+                          {unreadCount > 99 ? "99+" : unreadCount}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </button>
               );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Home, Users, MessageCircle, User, LogOut } from "lucide-react";
@@ -14,6 +15,64 @@ interface NavbarProps {
 export function Navbar({ profile }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [unreadChats, setUnreadChats] = useState(0);
+
+  const fetchUnreadChats = useCallback(async (userId: string) => {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("messages")
+      .select("sender_id")
+      .eq("receiver_id", userId)
+      .is("read_at", null);
+
+    if (!error && data) {
+      const uniqueSenders = new Set(data.map((m) => m.sender_id as string));
+      setUnreadChats(uniqueSenders.size);
+    }
+  }, []);
+
+  useEffect(() => {
+    const userId = profile?.id;
+    if (!userId) {
+      setUnreadChats(0);
+      return;
+    }
+
+    fetchUnreadChats(userId);
+
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`navbar-unread:${userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "messages",
+          filter: `receiver_id=eq.${userId}`,
+        },
+        () => {
+          fetchUnreadChats(userId);
+        }
+      )
+      .subscribe();
+
+    const handleLocalRefresh = () => fetchUnreadChats(userId);
+    window.addEventListener("zhivan:unread-changed", handleLocalRefresh);
+
+    return () => {
+      supabase.removeChannel(channel);
+      window.removeEventListener("zhivan:unread-changed", handleLocalRefresh);
+    };
+  }, [profile?.id, fetchUnreadChats]);
+
+  useEffect(() => {
+    if (unreadChats > 0) {
+      document.title = `(${unreadChats}) Живан — соцсеть и мессенджер`;
+    } else {
+      document.title = "Живан — соцсеть и мессенджер";
+    }
+  }, [unreadChats]);
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -23,15 +82,18 @@ export function Navbar({ profile }: NavbarProps) {
   }
 
   const navItems = [
-    { href: "/", label: "Лента", icon: Home },
-    { href: "/friends", label: "Друзья", icon: Users },
-    { href: "/messages", label: "Чаты", icon: MessageCircle },
+    { href: "/", label: "Лента", icon: Home, badge: 0 },
+    { href: "/friends", label: "Друзья", icon: Users, badge: 0 },
+    { href: "/messages", label: "Чаты", icon: MessageCircle, badge: unreadChats },
     {
       href: profile ? `/profile?id=${profile.id}` : "/login",
       label: "Профиль",
       icon: User,
+      badge: 0,
     },
   ];
+
+  const badgeText = unreadChats > 99 ? "99+" : String(unreadChats);
 
   return (
     <>
@@ -50,12 +112,12 @@ export function Navbar({ profile }: NavbarProps) {
               const active =
                 item.href === "/"
                   ? pathname === "/"
-                  : pathname.startsWith(item.href);
+                  : pathname.startsWith(item.href.split("?")[0]);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
+                  className={`relative flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
                     active
                       ? "bg-blue-50 text-blue-600"
                       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
@@ -63,6 +125,11 @@ export function Navbar({ profile }: NavbarProps) {
                 >
                   <Icon className="h-4 w-4" />
                   <span>{item.label}</span>
+                  {item.badge > 0 && (
+                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">
+                      {badgeText}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -107,16 +174,23 @@ export function Navbar({ profile }: NavbarProps) {
           const active =
             item.href === "/"
               ? pathname === "/"
-              : pathname.startsWith(item.href);
+              : pathname.startsWith(item.href.split("?")[0]);
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium ${
+              className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium ${
                 active ? "text-blue-600" : "text-gray-500"
               }`}
             >
-              <Icon className="h-5 w-5" />
+              <span className="relative">
+                <Icon className="h-5 w-5" />
+                {item.badge > 0 && (
+                  <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                    {badgeText}
+                  </span>
+                )}
+              </span>
               <span>{item.label}</span>
             </Link>
           );
