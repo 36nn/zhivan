@@ -245,7 +245,7 @@ create policy "Получатель может отмечать прочитан
   on public.messages for update
   using (auth.uid() = receiver_id);
 
--- Включаем Realtime для мгновенных сообщений
+-- Включаем Realtime для мгновенных сообщений и заявок в друзья
 do $$
 begin
   if not exists (
@@ -253,6 +253,13 @@ begin
     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'messages'
   ) then
     alter publication supabase_realtime add table public.messages;
+  end if;
+
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'friendships'
+  ) then
+    alter publication supabase_realtime add table public.friendships;
   end if;
 end $$;
 

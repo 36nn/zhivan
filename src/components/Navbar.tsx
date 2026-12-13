@@ -16,6 +16,7 @@ export function Navbar({ profile }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [unreadChats, setUnreadChats] = useState(0);
+  const [pendingRequests, setPendingRequests] = useState(0);
 
   const fetchUnreadChats = useCallback(async (userId: string) => {
     const supabase = createClient();
@@ -31,18 +32,33 @@ export function Navbar({ profile }: NavbarProps) {
     }
   }, []);
 
+  const fetchPendingRequests = useCallback(async (userId: string) => {
+    const supabase = createClient();
+    const { count, error } = await supabase
+      .from("friendships")
+      .select("id", { count: "exact", head: true })
+      .eq("addressee_id", userId)
+      .eq("status", "pending");
+
+    if (!error && typeof count === "number") {
+      setPendingRequests(count);
+    }
+  }, []);
+
   useEffect(() => {
     const userId = profile?.id;
     if (!userId) {
       setUnreadChats(0);
+      setPendingRequests(0);
       return;
     }
 
     fetchUnreadChats(userId);
+    fetchPendingRequests(userId);
 
     const supabase = createClient();
     const channel = supabase
-      .channel(`navbar-unread:${userId}`)
+      .channel(`navbar-badges:${userId}`)
       .on(
         "postgres_changes",
         {
@@ -55,24 +71,40 @@ export function Navbar({ profile }: NavbarProps) {
           fetchUnreadChats(userId);
         }
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "friendships",
+          filter: `addressee_id=eq.${userId}`,
+        },
+        () => {
+          fetchPendingRequests(userId);
+        }
+      )
       .subscribe();
 
-    const handleLocalRefresh = () => fetchUnreadChats(userId);
-    window.addEventListener("zhivan:unread-changed", handleLocalRefresh);
+    const handleUnreadRefresh = () => fetchUnreadChats(userId);
+    const handleFriendsRefresh = () => fetchPendingRequests(userId);
+    window.addEventListener("zhivan:unread-changed", handleUnreadRefresh);
+    window.addEventListener("zhivan:friends-changed", handleFriendsRefresh);
 
     return () => {
       supabase.removeChannel(channel);
-      window.removeEventListener("zhivan:unread-changed", handleLocalRefresh);
+      window.removeEventListener("zhivan:unread-changed", handleUnreadRefresh);
+      window.removeEventListener("zhivan:friends-changed", handleFriendsRefresh);
     };
-  }, [profile?.id, fetchUnreadChats]);
+  }, [profile?.id, fetchUnreadChats, fetchPendingRequests]);
 
   useEffect(() => {
-    if (unreadChats > 0) {
-      document.title = `(${unreadChats}) Живан — соцсеть и мессенджер`;
+    const total = unreadChats + pendingRequests;
+    if (total > 0) {
+      document.title = `(${total}) Живан — соцсеть и мессенджер`;
     } else {
       document.title = "Живан — соцсеть и мессенджер";
     }
-  }, [unreadChats]);
+  }, [unreadChats, pendingRequests]);
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -83,7 +115,7 @@ export function Navbar({ profile }: NavbarProps) {
 
   const navItems = [
     { href: "/", label: "Лента", icon: Home, badge: 0 },
-    { href: "/friends", label: "Друзья", icon: Users, badge: 0 },
+    { href: "/friends", label: "Друзья", icon: Users, badge: pendingRequests },
     { href: "/messages", label: "Чаты", icon: MessageCircle, badge: unreadChats },
     {
       href: profile ? `/profile?id=${profile.id}` : "/login",
@@ -93,7 +125,7 @@ export function Navbar({ profile }: NavbarProps) {
     },
   ];
 
-  const badgeText = unreadChats > 99 ? "99+" : String(unreadChats);
+  const formatBadge = (n: number) => (n > 99 ? "99+" : String(n));
 
   return (
     <>
@@ -127,7 +159,7 @@ export function Navbar({ profile }: NavbarProps) {
                   <span>{item.label}</span>
                   {item.badge > 0 && (
                     <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">
-                      {badgeText}
+                      {formatBadge(item.badge)}
                     </span>
                   )}
                 </Link>
@@ -187,7 +219,7 @@ export function Navbar({ profile }: NavbarProps) {
                 <Icon className="h-5 w-5" />
                 {item.badge > 0 && (
                   <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                    {badgeText}
+                    {formatBadge(item.badge)}
                   </span>
                 )}
               </span>

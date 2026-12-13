@@ -86,6 +86,7 @@ export function FriendsClient({
       if (status === "declined") {
         await supabase.from("friendships").delete().eq("id", friendshipId);
         setFriendships((prev) => prev.filter((f) => f.id !== friendshipId));
+        window.dispatchEvent(new Event("zhivan:friends-changed"));
       } else {
         const { error } = await supabase
           .from("friendships")
@@ -95,6 +96,7 @@ export function FriendsClient({
           setFriendships((prev) =>
             prev.map((f) => (f.id === friendshipId ? { ...f, status } : f))
           );
+          window.dispatchEvent(new Event("zhivan:friends-changed"));
         }
       }
     } finally {
