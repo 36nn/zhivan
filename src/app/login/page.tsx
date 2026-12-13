@@ -80,6 +80,7 @@ export default function LoginPage() {
         provider: "google",
         options: {
           redirectTo: getAuthCallbackUrl(),
+          queryParams: { prompt: "select_account" },
         },
       });
       if (oauthError) throw oauthError;
