@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Camera, MessageCircle, Pencil, Check, X } from "lucide-react";
+import { Camera, MessageCircle, Pencil, Check, X, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { PostItem, Profile } from "@/lib/types";
 import { Avatar } from "./Avatar";
@@ -11,42 +11,64 @@ import { formatTimeAgo } from "@/lib/format";
 interface ProfileClientProps {
   profile: Profile;
   isOwn: boolean;
+  ownerEmail?: string | null;
   posts: PostItem[];
 }
 
 export function ProfileClient({
   profile: initialProfile,
   isOwn,
+  ownerEmail,
   posts,
 }: ProfileClientProps) {
   const [profile, setProfile] = useState(initialProfile);
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState(initialProfile.full_name);
+  const [username, setUsername] = useState(initialProfile.username);
   const [bio, setBio] = useState(initialProfile.bio || "");
+  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
+
+    const cleanUsername = username.trim().toLowerCase().replace(/^@+/, "");
+    if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) {
+      setError("Ник должен быть от 3 до 24 символов: латиница, цифры и _");
+      return;
+    }
+
     setSaving(true);
     try {
       const supabase = createClient();
-      const { error } = await supabase
+      const { error: updErr } = await supabase
         .from("profiles")
         .update({
           full_name: fullName.trim() || profile.full_name,
+          username: cleanUsername,
           bio: bio.trim(),
         })
         .eq("id", profile.id);
 
-      if (!error) {
-        setProfile((prev) => ({
-          ...prev,
-          full_name: fullName.trim() || prev.full_name,
-          bio: bio.trim(),
-        }));
-        setEditing(false);
+      if (updErr) {
+        if (updErr.code === "23505") {
+          setError("Этот @ник уже занят, выбери другой.");
+        } else {
+          setError(updErr.message);
+        }
+        return;
       }
+
+      setProfile((prev) => ({
+        ...prev,
+        full_name: fullName.trim() || prev.full_name,
+        username: cleanUsername,
+        bio: bio.trim(),
+      }));
+      setUsername(cleanUsername);
+      setEditing(false);
     } finally {
       setSaving(false);
     }
@@ -118,6 +140,18 @@ export function ProfileClient({
                   placeholder="Имя и фамилия"
                   className="w-full rounded-xl border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
                 />
+                <div className="relative">
+                  <span className="pointer-events-none absolute top-1.5 left-3 text-sm text-gray-400">
+                    @
+                  </span>
+                  <input
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="твой_ник"
+                    className="w-full rounded-xl border border-gray-300 py-1.5 pr-3 pl-7 text-sm outline-none focus:border-blue-500"
+                  />
+                </div>
                 <textarea
                   rows={2}
                   value={bio}
@@ -125,6 +159,11 @@ export function ProfileClient({
                   placeholder="О себе..."
                   className="w-full resize-none rounded-xl border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
                 />
+                {error && (
+                  <p className="rounded-xl bg-red-50 px-3 py-1.5 text-xs text-red-600">
+                    {error}
+                  </p>
+                )}
                 <div className="flex gap-2">
                   <button
                     type="submit"
@@ -135,7 +174,13 @@ export function ProfileClient({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setEditing(false)}
+                    onClick={() => {
+                      setEditing(false);
+                      setError(null);
+                      setUsername(profile.username);
+                      setFullName(profile.full_name);
+                      setBio(profile.bio || "");
+                    }}
                     className="flex items-center gap-1 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200"
                   >
                     <X className="h-3.5 w-3.5" /> Отмена
@@ -146,6 +191,12 @@ export function ProfileClient({
               <>
                 <h1 className="text-xl font-bold">{profile.full_name}</h1>
                 <p className="text-sm text-gray-500">@{profile.username}</p>
+                {isOwn && ownerEmail && (
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-gray-400">
+                    <Lock className="h-3 w-3" />
+                    <span>{ownerEmail} (видно только тебе)</span>
+                  </p>
+                )}
                 {profile.bio && (
                   <p className="mt-2 text-sm text-gray-700">{profile.bio}</p>
                 )}

@@ -43,7 +43,7 @@ export default function LoginPage() {
           email,
           password,
           options: {
-            data: { full_name: fullName.trim() || email.split("@")[0] },
+            data: { full_name: fullName.trim() || "Пользователь Живан" },
             emailRedirectTo: getAuthCallbackUrl(),
           },
         });

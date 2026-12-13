@@ -43,12 +43,10 @@ export default function HomePage() {
         prof = (p as Profile | null) ?? null;
 
         if (!prof) {
-          const emailPrefix = (user.email || "user").split("@")[0];
-          const clean = emailPrefix.toLowerCase().replace(/[^a-z0-9_]+/g, "") || "user";
           const fallbackName =
             (user.user_metadata?.full_name as string | undefined) ||
             (user.user_metadata?.name as string | undefined) ||
-            emailPrefix;
+            "Пользователь Живан";
           const fallbackAvatar =
             (user.user_metadata?.avatar_url as string | undefined) ||
             (user.user_metadata?.picture as string | undefined) ||
@@ -59,7 +57,7 @@ export default function HomePage() {
             .upsert(
               {
                 id: user.id,
-                username: `${clean}_${user.id.replace(/-/g, "").slice(0, 5)}`,
+                username: `user_${user.id.replace(/-/g, "").slice(0, 8)}`,
                 full_name: fallbackName,
                 avatar_url: fallbackAvatar,
               },

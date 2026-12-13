@@ -41,29 +41,29 @@ declare
   final_username text;
 begin
   base_name := coalesce(
-    new.raw_user_meta_data ->> 'full_name',
-    new.raw_user_meta_data ->> 'name',
-    split_part(coalesce(new.email, 'user'), '@', 1)
+    nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+    'Пользователь Живан'
   );
 
   raw_username := lower(regexp_replace(
-    coalesce(new.raw_user_meta_data ->> 'username', split_part(coalesce(new.email, 'user'), '@', 1)),
+    coalesce(new.raw_user_meta_data ->> 'username', ''),
     '[^a-z0-9_]+',
     '',
     'g'
   ));
 
-  if length(raw_username) < 3 then
-    raw_username := 'user';
+  if length(raw_username) >= 3 then
+    final_username := left(raw_username, 20) || '_' || substr(replace(new.id::text, '-', ''), 1, 4);
+  else
+    final_username := 'user_' || substr(replace(new.id::text, '-', ''), 1, 8);
   end if;
-
-  final_username := raw_username || '_' || substr(replace(new.id::text, '-', ''), 1, 5);
 
   insert into public.profiles (id, username, full_name, avatar_url)
   values (
     new.id,
     final_username,
-    coalesce(nullif(trim(base_name), ''), 'Пользователь Живан'),
+    base_name,
     coalesce(new.raw_user_meta_data ->> 'avatar_url', new.raw_user_meta_data ->> 'picture')
   )
   on conflict (id) do nothing;

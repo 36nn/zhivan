@@ -14,6 +14,7 @@ export default function ProfilePage() {
   const [currentProfile, setCurrentProfile] = useState<Profile | null>(null);
   const [targetProfile, setTargetProfile] = useState<Profile | null>(null);
   const [isOwn, setIsOwn] = useState(false);
+  const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
   const [posts, setPosts] = useState<PostItem[]>([]);
 
   useEffect(() => {
@@ -70,7 +71,9 @@ export default function ProfilePage() {
       if (active) {
         setCurrentProfile((me as Profile | null) ?? null);
         setTargetProfile((target as Profile | null) ?? null);
-        setIsOwn(user?.id === targetId);
+        const own = user?.id === targetId;
+        setIsOwn(own);
+        setOwnerEmail(own ? (user?.email ?? null) : null);
         setPosts(parsedPosts);
         setLoading(false);
       }
@@ -96,6 +99,7 @@ export default function ProfilePage() {
           <ProfileClient
             profile={targetProfile}
             isOwn={isOwn}
+            ownerEmail={ownerEmail}
             posts={posts}
           />
         ) : (
