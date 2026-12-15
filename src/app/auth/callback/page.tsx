@@ -86,19 +86,19 @@ export default function AuthCallbackPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-gray-200">
+      <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-gray-200 dark:bg-zinc-900 dark:ring-zinc-800">
         {error ? (
           <>
-            <p className="text-sm font-medium text-red-600">{error}</p>
+            <p className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>
             <button
               onClick={() => router.replace("/login")}
-              className="mt-4 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+              className="mt-4 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
             >
               Вернуться ко входу
             </button>
           </>
         ) : (
-          <p className="text-sm text-gray-600">Завершаем вход в Живан...</p>
+          <p className="text-sm text-gray-600 dark:text-zinc-300">Завершаем вход в Живан...</p>
         )}
       </div>
     </main>

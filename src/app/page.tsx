@@ -141,8 +141,8 @@ export default function HomePage() {
       <main className="mx-auto max-w-2xl px-4 py-6">
         {loading ? (
           <div className="space-y-4">
-            <div className="h-32 animate-pulse rounded-2xl bg-white ring-1 ring-gray-200/80" />
-            <div className="h-44 animate-pulse rounded-2xl bg-white ring-1 ring-gray-200/80" />
+            <div className="h-32 animate-pulse rounded-2xl bg-white ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800" />
+            <div className="h-44 animate-pulse rounded-2xl bg-white ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800" />
           </div>
         ) : (
           <FeedClient

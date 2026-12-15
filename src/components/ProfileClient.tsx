@@ -104,7 +104,7 @@ export function ProfileClient({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-200/80">
+      <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
           <div className="relative">
             <Avatar name={profile.full_name} src={profile.avatar_url} size="xl" />
@@ -138,10 +138,10 @@ export function ProfileClient({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Имя и фамилия"
-                  className="w-full rounded-xl border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                 />
                 <div className="relative">
-                  <span className="pointer-events-none absolute top-1.5 left-3 text-sm text-gray-400">
+                  <span className="pointer-events-none absolute top-1.5 left-3 text-sm text-gray-400 dark:text-zinc-500">
                     @
                   </span>
                   <input
@@ -149,7 +149,7 @@ export function ProfileClient({
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="твой_ник"
-                    className="w-full rounded-xl border border-gray-300 py-1.5 pr-3 pl-7 text-sm outline-none focus:border-blue-500"
+                    className="w-full rounded-xl border border-gray-300 py-1.5 pr-3 pl-7 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   />
                 </div>
                 <textarea
@@ -157,10 +157,10 @@ export function ProfileClient({
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="О себе..."
-                  className="w-full resize-none rounded-xl border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
+                  className="w-full resize-none rounded-xl border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                 />
                 {error && (
-                  <p className="rounded-xl bg-red-50 px-3 py-1.5 text-xs text-red-600">
+                  <p className="rounded-xl bg-red-50 px-3 py-1.5 text-xs text-red-600 dark:bg-red-500/15 dark:text-red-400">
                     {error}
                   </p>
                 )}
@@ -181,7 +181,7 @@ export function ProfileClient({
                       setFullName(profile.full_name);
                       setBio(profile.bio || "");
                     }}
-                    className="flex items-center gap-1 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200"
+                    className="flex items-center gap-1 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                   >
                     <X className="h-3.5 w-3.5" /> Отмена
                   </button>
@@ -190,15 +190,15 @@ export function ProfileClient({
             ) : (
               <>
                 <h1 className="text-xl font-bold">{profile.full_name}</h1>
-                <p className="text-sm text-gray-500">@{profile.username}</p>
+                <p className="text-sm text-gray-500 dark:text-zinc-400">@{profile.username}</p>
                 {isOwn && ownerEmail && (
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-gray-400">
+                  <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-gray-400 dark:text-zinc-500">
                     <Lock className="h-3 w-3" />
                     <span>{ownerEmail} (видно только тебе)</span>
                   </p>
                 )}
                 {profile.bio && (
-                  <p className="mt-2 text-sm text-gray-700">{profile.bio}</p>
+                  <p className="mt-2 text-sm text-gray-700 dark:text-zinc-300">{profile.bio}</p>
                 )}
               </>
             )}
@@ -209,7 +209,7 @@ export function ProfileClient({
               !editing && (
                 <button
                   onClick={() => setEditing(true)}
-                  className="flex items-center gap-1.5 rounded-xl bg-gray-100 px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
+                  className="flex items-center gap-1.5 rounded-xl bg-gray-100 px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                 >
                   <Pencil className="h-4 w-4" /> Редактировать
                 </button>
@@ -229,20 +229,20 @@ export function ProfileClient({
       <section className="space-y-4">
         <h2 className="text-base font-bold">Записи ({posts.length})</h2>
         {posts.length === 0 ? (
-          <div className="rounded-2xl bg-white p-6 text-center text-sm text-gray-500 ring-1 ring-gray-200/80">
+          <div className="rounded-2xl bg-white p-6 text-center text-sm text-gray-500 ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
             Пока нет записей.
           </div>
         ) : (
           posts.map((post) => (
             <article
               key={post.id}
-              className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80"
+              className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800"
             >
-              <div className="text-xs text-gray-500">
+              <div className="text-xs text-gray-500 dark:text-zinc-400">
                 {formatTimeAgo(post.created_at)}
               </div>
               {post.content && (
-                <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">
+                <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800 dark:text-zinc-200">
                   {post.content}
                 </p>
               )}
@@ -250,7 +250,7 @@ export function ProfileClient({
                 <img
                   src={post.image_url}
                   alt="Фото поста"
-                  className="mt-3 max-h-[420px] w-full rounded-xl object-cover"
+                  className="mt-3 max-h-[420px] w-full rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10"
                 />
               )}
             </article>

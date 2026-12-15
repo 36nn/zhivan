@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient, getAuthCallbackUrl, isSupabaseConfigured } from "@/lib/supabase/client";
 import { SetupNotice } from "@/components/SetupNotice";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -98,13 +99,16 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-200 sm:p-8">
+      <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-200 sm:p-8 dark:bg-zinc-900 dark:ring-zinc-800">
+        <div className="absolute top-4 right-4">
+          <ThemeToggle />
+        </div>
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-2xl font-bold text-white">
             Ж
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Живан</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-zinc-100">Живан</h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-zinc-400">
             Соцсеть и мессенджер для друзей и всех желающих
           </p>
         </div>
@@ -113,7 +117,7 @@ export default function LoginPage() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={loading}
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
         >
           <svg className="h-5 w-5" viewBox="0 0 24 24">
             <path
@@ -137,15 +141,15 @@ export default function LoginPage() {
         </button>
 
         <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-gray-200" />
-          <span className="text-xs text-gray-400">или по почте</span>
-          <div className="h-px flex-1 bg-gray-200" />
+          <div className="h-px flex-1 bg-gray-200 dark:bg-zinc-800" />
+          <span className="text-xs text-gray-400 dark:text-zinc-500">или по почте</span>
+          <div className="h-px flex-1 bg-gray-200 dark:bg-zinc-800" />
         </div>
 
         <form onSubmit={handleEmailSubmit} className="space-y-4">
           {mode === "signup" && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-gray-600">
+              <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-zinc-400">
                 Имя и фамилия
               </label>
               <input
@@ -154,13 +158,13 @@ export default function LoginPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Иван Петров"
-                className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-blue-500 dark:focus:ring-blue-500/30"
               />
             </div>
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-600">
+            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-zinc-400">
               Email
             </label>
             <input
@@ -169,12 +173,12 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@example.com"
-              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-blue-500 dark:focus:ring-blue-500/30"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-gray-600">
+            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-zinc-400">
               Пароль
             </label>
             <input
@@ -184,17 +188,17 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Минимум 8 символов"
-              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-blue-500 dark:focus:ring-blue-500/30"
             />
           </div>
 
           {error && (
-            <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-600">
+            <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-500/15 dark:text-red-400">
               {error}
             </p>
           )}
           {message && (
-            <p className="rounded-xl bg-green-50 px-3 py-2 text-xs text-green-700">
+            <p className="rounded-xl bg-green-50 px-3 py-2 text-xs text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400">
               {message}
             </p>
           )}
@@ -212,7 +216,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-5 text-center text-sm text-gray-500">
+        <p className="mt-5 text-center text-sm text-gray-500 dark:text-zinc-400">
           {mode === "login" ? "Нет аккаунта?" : "Уже есть аккаунт?"}{" "}
           <button
             type="button"
@@ -221,7 +225,7 @@ export default function LoginPage() {
               setError(null);
               setMessage(null);
             }}
-            className="font-semibold text-blue-600 hover:underline"
+            className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
           >
             {mode === "login" ? "Зарегистрироваться" : "Войти"}
           </button>

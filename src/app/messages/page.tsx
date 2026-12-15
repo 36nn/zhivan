@@ -83,7 +83,7 @@ export default function MessagesPage() {
       <Navbar profile={currentProfile} />
       <main className="mx-auto max-w-4xl px-4 py-4">
         {loading || !userId ? (
-          <div className="h-[70vh] animate-pulse rounded-2xl bg-white ring-1 ring-gray-200/80" />
+          <div className="h-[70vh] animate-pulse rounded-2xl bg-white ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800" />
         ) : (
           <MessagesClient
             currentUserId={userId}

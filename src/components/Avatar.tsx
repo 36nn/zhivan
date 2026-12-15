@@ -19,7 +19,7 @@ export function Avatar({ name, src, size = "md" }: AvatarProps) {
       <img
         src={src}
         alt={name}
-        className={`${sizeClasses[size]} shrink-0 rounded-full object-cover ring-1 ring-black/5`}
+        className={`${sizeClasses[size]} shrink-0 rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10`}
       />
     );
   }

@@ -91,7 +91,7 @@ export default function FriendsPage() {
       <Navbar profile={profile} />
       <main className="mx-auto max-w-3xl px-4 py-6">
         {loading || !userId ? (
-          <div className="h-56 animate-pulse rounded-2xl bg-white ring-1 ring-gray-200/80" />
+          <div className="h-56 animate-pulse rounded-2xl bg-white ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800" />
         ) : (
           <FriendsClient
             currentUserId={userId}

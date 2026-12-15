@@ -7,6 +7,7 @@ import { Home, Users, MessageCircle, User, LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 import { Avatar } from "./Avatar";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface NavbarProps {
   profile: Profile | null;
@@ -131,9 +132,9 @@ export function Navbar({ profile }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2 font-bold text-xl text-blue-600">
+          <Link href="/" className="flex items-center gap-2 font-bold text-xl text-blue-600 dark:text-blue-400">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-base text-white">
               Ж
             </span>
@@ -153,8 +154,8 @@ export function Navbar({ profile }: NavbarProps) {
                   href={item.href}
                   className={`relative flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
                     active
-                      ? "bg-blue-50 text-blue-600"
-                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                      ? "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400"
+                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -169,12 +170,13 @@ export function Navbar({ profile }: NavbarProps) {
             })}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             {profile ? (
               <>
                 <Link
                   href={`/profile?id=${profile.id}`}
-                  className="flex items-center gap-2 rounded-full pr-2 hover:bg-gray-100"
+                  className="flex items-center gap-2 rounded-full pr-2 hover:bg-gray-100 dark:hover:bg-zinc-800"
                 >
                   <Avatar name={profile.full_name} src={profile.avatar_url} size="sm" />
                   <span className="hidden max-w-32 truncate text-sm font-medium md:inline">
@@ -184,7 +186,7 @@ export function Navbar({ profile }: NavbarProps) {
                 <button
                   onClick={handleSignOut}
                   title="Выйти"
-                  className="rounded-xl p-2 text-gray-500 transition hover:bg-gray-100 hover:text-red-600"
+                  className="rounded-xl p-2 text-gray-500 transition hover:bg-gray-100 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -202,7 +204,7 @@ export function Navbar({ profile }: NavbarProps) {
       </header>
 
       {/* Нижняя панель навигации на телефонах */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-gray-200 bg-white sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-gray-200 bg-white sm:hidden dark:border-zinc-800 dark:bg-zinc-900">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active =
@@ -214,7 +216,7 @@ export function Navbar({ profile }: NavbarProps) {
               key={item.href}
               href={item.href}
               className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium ${
-                active ? "text-blue-600" : "text-gray-500"
+                active ? "text-blue-600 dark:text-blue-400" : "text-gray-500 dark:text-zinc-400"
               }`}
             >
               <span className="relative">

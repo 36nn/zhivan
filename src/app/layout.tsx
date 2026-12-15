@@ -36,14 +36,17 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 
+const themeInitScript = `(function(){try{var t=localStorage.getItem('zhivan-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#09090b');}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ru">
+    <html lang="ru" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {process.env.NODE_ENV === "production" && (
           <>
             <meta httpEquiv="Content-Security-Policy" content={csp} />
@@ -51,7 +54,9 @@ export default function RootLayout({
           </>
         )}
       </head>
-      <body className="min-h-screen bg-gray-100 text-gray-900">{children}</body>
+      <body className="min-h-screen bg-gray-100 text-gray-900 transition-colors dark:bg-zinc-950 dark:text-zinc-100">
+        {children}
+      </body>
     </html>
   );
 }

@@ -118,7 +118,7 @@ export function FriendsClient({
   return (
     <div className="space-y-6">
       {incoming.length > 0 && (
-        <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80">
+        <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
           <h2 className="mb-3 text-base font-bold">
             Входящие заявки ({incoming.length})
           </h2>
@@ -129,13 +129,13 @@ export function FriendsClient({
               return (
                 <div
                   key={f.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-gray-50 p-3"
+                  className="flex items-center justify-between gap-3 rounded-xl bg-gray-50 p-3 dark:bg-zinc-800/70"
                 >
                   <Link href={`/profile?id=${person.id}`} className="flex items-center gap-3">
                     <Avatar name={person.full_name} src={person.avatar_url} />
                     <div>
                       <div className="font-semibold text-sm">{person.full_name}</div>
-                      <div className="text-xs text-gray-500">@{person.username}</div>
+                      <div className="text-xs text-gray-500 dark:text-zinc-400">@{person.username}</div>
                     </div>
                   </Link>
                   <div className="flex gap-2">
@@ -149,7 +149,7 @@ export function FriendsClient({
                     <button
                       disabled={busyId === f.id}
                       onClick={() => updateStatus(f.id, "declined")}
-                      className="rounded-xl bg-gray-200 p-1.5 text-gray-600 hover:bg-gray-300"
+                      className="rounded-xl bg-gray-200 p-1.5 text-gray-600 hover:bg-gray-300 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-600"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -161,10 +161,10 @@ export function FriendsClient({
         </section>
       )}
 
-      <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80">
+      <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
         <h2 className="mb-3 text-base font-bold">Мои друзья ({accepted.length})</h2>
         {accepted.length === 0 ? (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-zinc-400">
             Пока друзей нет — найди знакомых ниже и отправь заявку.
           </p>
         ) : (
@@ -176,7 +176,7 @@ export function FriendsClient({
               return (
                 <div
                   key={f.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 p-3"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 p-3 dark:border-zinc-800"
                 >
                   <Link
                     href={`/profile?id=${person.id}`}
@@ -187,7 +187,7 @@ export function FriendsClient({
                       <div className="truncate font-semibold text-sm">
                         {person.full_name}
                       </div>
-                      <div className="truncate text-xs text-gray-500">
+                      <div className="truncate text-xs text-gray-500 dark:text-zinc-400">
                         @{person.username}
                       </div>
                     </div>
@@ -196,7 +196,7 @@ export function FriendsClient({
                     <Link
                       href={`/messages?user=${person.id}`}
                       title="Написать"
-                      className="rounded-xl bg-blue-50 p-2 text-blue-600 hover:bg-blue-100"
+                      className="rounded-xl bg-blue-50 p-2 text-blue-600 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-400 dark:hover:bg-blue-500/25"
                     >
                       <MessageCircle className="h-4 w-4" />
                     </Link>
@@ -204,7 +204,7 @@ export function FriendsClient({
                       disabled={busyId === f.id}
                       onClick={() => removeFriend(f.id)}
                       title="Удалить из друзей"
-                      className="rounded-xl bg-gray-100 p-2 text-gray-500 hover:bg-red-50 hover:text-red-600"
+                      className="rounded-xl bg-gray-100 p-2 text-gray-500 hover:bg-red-50 hover:text-red-600 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-red-500/15 dark:hover:text-red-400"
                     >
                       <UserMinus className="h-4 w-4" />
                     </button>
@@ -216,17 +216,17 @@ export function FriendsClient({
         )}
       </section>
 
-      <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80">
+      <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold">Люди в Живане</h2>
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-gray-400" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-gray-400 dark:text-zinc-500" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Поиск по имени..."
-              className="w-full rounded-xl bg-gray-100 py-2 pr-3 pl-9 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl bg-gray-100 py-2 pr-3 pl-9 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-100 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:bg-zinc-800 dark:focus:ring-blue-500/30"
             />
           </div>
         </div>
@@ -237,7 +237,7 @@ export function FriendsClient({
             return (
               <div
                 key={person.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 p-3"
+                className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 p-3 dark:border-zinc-800"
               >
                 <Link
                   href={`/profile?id=${person.id}`}
@@ -248,7 +248,7 @@ export function FriendsClient({
                     <div className="truncate font-semibold text-sm">
                       {person.full_name}
                     </div>
-                    <div className="truncate text-xs text-gray-500">
+                    <div className="truncate text-xs text-gray-500 dark:text-zinc-400">
                       @{person.username}
                     </div>
                   </div>
@@ -257,7 +257,7 @@ export function FriendsClient({
                 <div className="flex shrink-0 items-center gap-2">
                   <Link
                     href={`/messages?user=${person.id}`}
-                    className="rounded-xl bg-gray-100 p-2 text-gray-600 hover:bg-gray-200"
+                    className="rounded-xl bg-gray-100 p-2 text-gray-600 hover:bg-gray-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                     title="Написать сообщение"
                   >
                     <MessageCircle className="h-4 w-4" />
@@ -273,7 +273,7 @@ export function FriendsClient({
                     </button>
                   )}
                   {rel?.status === "pending" && rel.requester_id === currentUserId && (
-                    <span className="rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-500">
+                    <span className="rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-500 dark:bg-zinc-800 dark:text-zinc-400">
                       Заявка отправлена
                     </span>
                   )}
@@ -287,7 +287,7 @@ export function FriendsClient({
                     </button>
                   )}
                   {rel?.status === "accepted" && (
-                    <span className="rounded-xl bg-green-50 px-3 py-1.5 text-xs font-medium text-green-700">
+                    <span className="rounded-xl bg-green-50 px-3 py-1.5 text-xs font-medium text-green-700 dark:bg-emerald-500/15 dark:text-emerald-400">
                       В друзьях
                     </span>
                   )}
@@ -296,7 +296,7 @@ export function FriendsClient({
             );
           })}
           {filteredUsers.length === 0 && (
-            <p className="py-4 text-center text-sm text-gray-500">
+            <p className="py-4 text-center text-sm text-gray-500 dark:text-zinc-400">
               Никого не найдено.
             </p>
           )}

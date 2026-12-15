@@ -94,7 +94,7 @@ export default function ProfilePage() {
       <Navbar profile={currentProfile} />
       <main className="mx-auto max-w-2xl px-4 py-6">
         {loading ? (
-          <div className="h-44 animate-pulse rounded-2xl bg-white ring-1 ring-gray-200/80" />
+          <div className="h-44 animate-pulse rounded-2xl bg-white ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800" />
         ) : targetProfile ? (
           <ProfileClient
             profile={targetProfile}
@@ -103,7 +103,7 @@ export default function ProfilePage() {
             posts={posts}
           />
         ) : (
-          <div className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500 ring-1 ring-gray-200">
+          <div className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500 ring-1 ring-gray-200 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
             Профиль не найден.
           </div>
         )}

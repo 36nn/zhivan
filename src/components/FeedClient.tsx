@@ -204,7 +204,7 @@ export function FeedClient({
       {currentProfile && (
         <form
           onSubmit={handleCreatePost}
-          className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80"
+          className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800"
         >
           <div className="flex gap-3">
             <Avatar
@@ -216,12 +216,12 @@ export function FeedClient({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder={`Что нового, ${currentProfile.full_name.split(" ")[0]}?`}
-              className="w-full resize-none rounded-xl bg-gray-50 p-3 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-100"
+              className="w-full resize-none rounded-xl bg-gray-50 p-3 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-100 dark:bg-zinc-800/80 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:bg-zinc-800 dark:focus:ring-blue-500/30"
             />
           </div>
 
           {imagePreview && (
-            <div className="relative mt-3 overflow-hidden rounded-xl border border-gray-200">
+            <div className="relative mt-3 overflow-hidden rounded-xl border border-gray-200 dark:border-zinc-700">
               <img
                 src={imagePreview}
                 alt="Предпросмотр"
@@ -237,7 +237,7 @@ export function FeedClient({
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3 dark:border-zinc-800">
             <div className="flex items-center gap-2">
               <input
                 ref={fileInputRef}
@@ -249,9 +249,9 @@ export function FeedClient({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100"
+                className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
-                <ImagePlus className="h-4 w-4 text-green-600" />
+                <ImagePlus className="h-4 w-4 text-green-600 dark:text-green-400" />
                 <span>Фото</span>
               </button>
 
@@ -260,16 +260,16 @@ export function FeedClient({
                 onClick={() =>
                   setVisibility(visibility === "public" ? "friends" : "public")
                 }
-                className="flex items-center gap-1.5 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200"
+                className="flex items-center gap-1.5 rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
               >
                 {visibility === "public" ? (
                   <>
-                    <Globe className="h-3.5 w-3.5 text-blue-600" />
+                    <Globe className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                     <span>Видно всем</span>
                   </>
                 ) : (
                   <>
-                    <Users className="h-3.5 w-3.5 text-indigo-600" />
+                    <Users className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span>Только друзьям</span>
                   </>
                 )}
@@ -294,7 +294,7 @@ export function FeedClient({
             className={`rounded-xl px-4 py-1.5 text-sm font-medium transition ${
               filter === "all"
                 ? "bg-blue-600 text-white"
-                : "bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50"
+                : "bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800"
             }`}
           >
             Вся лента
@@ -304,7 +304,7 @@ export function FeedClient({
             className={`rounded-xl px-4 py-1.5 text-sm font-medium transition ${
               filter === "friends"
                 ? "bg-blue-600 text-white"
-                : "bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50"
+                : "bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-zinc-800"
             }`}
           >
             Друзья
@@ -313,7 +313,7 @@ export function FeedClient({
       )}
 
       {visiblePosts.length === 0 ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500 shadow-sm ring-1 ring-gray-200/80">
+        <div className="rounded-2xl bg-white p-8 text-center text-sm text-gray-500 shadow-sm ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
           Пока нет записей. Напиши первый пост!
         </div>
       ) : (
@@ -326,7 +326,7 @@ export function FeedClient({
           return (
             <article
               key={post.id}
-              className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80"
+              className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80 dark:bg-zinc-900 dark:ring-zinc-800"
             >
               <div className="flex items-start justify-between gap-2">
                 <Link
@@ -338,14 +338,14 @@ export function FeedClient({
                     src={post.author.avatar_url}
                   />
                   <div>
-                    <div className="font-semibold text-sm text-gray-900 hover:underline">
+                    <div className="font-semibold text-sm text-gray-900 hover:underline dark:text-zinc-100">
                       {post.author.full_name}
                     </div>
-                    <div className="flex items-center gap-1.5 text-xs text-gray-500">
+                    <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-zinc-400">
                       <span>{formatTimeAgo(post.created_at)}</span>
                       <span>·</span>
                       {post.visibility === "friends" ? (
-                        <span className="inline-flex items-center gap-1 text-indigo-600">
+                        <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400">
                           <Users className="h-3 w-3" /> Друзьям
                         </span>
                       ) : (
@@ -361,7 +361,7 @@ export function FeedClient({
                   <button
                     onClick={() => handleDeletePost(post.id)}
                     title="Удалить пост"
-                    className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                    className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:text-zinc-500 dark:hover:bg-red-500/15 dark:hover:text-red-400"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -369,7 +369,7 @@ export function FeedClient({
               </div>
 
               {post.content && (
-                <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-gray-800">
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-gray-800 dark:text-zinc-200">
                   {post.content}
                 </p>
               )}
@@ -378,18 +378,18 @@ export function FeedClient({
                 <img
                   src={post.image_url}
                   alt="Фото поста"
-                  className="mt-3 max-h-[480px] w-full rounded-xl object-cover ring-1 ring-black/5"
+                  className="mt-3 max-h-[480px] w-full rounded-xl object-cover ring-1 ring-black/5 dark:ring-white/10"
                 />
               )}
 
-              <div className="mt-3 flex items-center gap-4 border-t border-gray-100 pt-2.5 text-sm">
+              <div className="mt-3 flex items-center gap-4 border-t border-gray-100 pt-2.5 text-sm dark:border-zinc-800">
                 <button
                   onClick={() => handleToggleLike(post.id)}
                   disabled={!currentProfile}
                   className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-medium transition ${
                     liked
-                      ? "bg-red-50 text-red-600"
-                      : "text-gray-600 hover:bg-gray-100"
+                      ? "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400"
+                      : "text-gray-600 hover:bg-gray-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
                   }`}
                 >
                   <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
@@ -403,7 +403,7 @@ export function FeedClient({
                       [post.id]: !prev[post.id],
                     }))
                   }
-                  className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-medium text-gray-600 transition hover:bg-gray-100"
+                  className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-medium text-gray-600 transition hover:bg-gray-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
                 >
                   <MessageSquare className="h-4 w-4" />
                   <span>{post.comments.length}</span>
@@ -411,7 +411,7 @@ export function FeedClient({
               </div>
 
               {isOpen && (
-                <div className="mt-3 space-y-2.5 border-t border-gray-100 pt-3">
+                <div className="mt-3 space-y-2.5 border-t border-gray-100 pt-3 dark:border-zinc-800">
                   {post.comments.map((c) => (
                     <div key={c.id} className="flex gap-2.5">
                       <Avatar
@@ -419,19 +419,19 @@ export function FeedClient({
                         src={c.author?.avatar_url}
                         size="sm"
                       />
-                      <div className="flex-1 rounded-2xl bg-gray-100 px-3 py-2">
+                      <div className="flex-1 rounded-2xl bg-gray-100 px-3 py-2 dark:bg-zinc-800">
                         <div className="flex items-center gap-2">
                           <Link
                             href={`/profile?id=${c.author_id}`}
-                            className="text-xs font-semibold text-gray-900 hover:underline"
+                            className="text-xs font-semibold text-gray-900 hover:underline dark:text-zinc-100"
                           >
                             {c.author?.full_name || "Пользователь"}
                           </Link>
-                          <span className="text-[11px] text-gray-400">
+                          <span className="text-[11px] text-gray-400 dark:text-zinc-500">
                             {formatTimeAgo(c.created_at)}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-sm text-gray-800">{c.content}</p>
+                        <p className="mt-0.5 text-sm text-gray-800 dark:text-zinc-200">{c.content}</p>
                       </div>
                     </div>
                   ))}
@@ -451,7 +451,7 @@ export function FeedClient({
                           }))
                         }
                         placeholder="Написать комментарий..."
-                        className="flex-1 rounded-full bg-gray-100 px-4 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-100"
+                        className="flex-1 rounded-full bg-gray-100 px-4 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-100 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:bg-zinc-800 dark:focus:ring-blue-500/30"
                       />
                       <button
                         type="submit"
